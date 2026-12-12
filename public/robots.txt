@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Sitemap: https://irbconsultant.com/sitemap.xml
+Sitemap: https://www.irbconsultant.com/sitemap.xml
 
 # AI Crawlers — explicitly welcome
 User-agent: GPTBot
