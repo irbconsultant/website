@@ -2,7 +2,7 @@
 
 Single-page marketing website for **I.R.B Consultant Limited**, a Hong Kong-registered consulting firm bridging software technology and financial advisory.
 
-**Live:** [irbconsultant.com](https://irbconsultant.com)
+**Live:** [www.irbconsultant.com](https://www.irbconsultant.com)
 
 ---
 
@@ -11,11 +11,11 @@ Single-page marketing website for **I.R.B Consultant Limited**, a Hong Kong-regi
 | Layer | Choice | Why |
 |-------|--------|-----|
 | Framework | React 18 | Component structure, zero bloat |
-| Bundler | Vite 5 | Fast dev server, optimised build |
+| Bundler | Vite 8 | Fast dev server, optimised build |
 | Styles | Plain CSS (custom properties) | Full design token control, no framework overhead |
 | Fonts | Saira — Google Fonts | Brand font |
 | Hosting | GitHub Pages | Free, reliable, HTTPS via Let's Encrypt |
-| CI/CD | GitHub Actions | Auto-deploy on every push to `main` |
+| CI/CD | GitHub Actions | Deploy on version tags (`v*`) |
 
 No backend. No database. No external API dependencies.
 
@@ -36,13 +36,13 @@ npm run preview    # preview production build locally
 
 ```
 ├── .github/
-│   └── workflows/deploy.yml     Auto-deploy to GitHub Pages on push to main
+│   └── workflows/deploy.yml     Build + deploy to GitHub Pages on `v*` tags
 ├── .planning/                   Brand specs & design materials (not deployed)
 │   ├── IRB_WEBSITE_BUILD_SPEC.md
 │   └── IRB_DESIGN_MATERIALS.md
 ├── public/
 │   ├── logo.png                 iR.B lettermark (2000×2000px, white bg)
-│   ├── CNAME                    Custom domain: irbconsultant.com
+│   ├── CNAME                    Custom domain: www.irbconsultant.com
 │   ├── robots.txt               Allows all crawlers including AI bots
 │   ├── sitemap.xml              Single-URL sitemap for SEO
 │   └── llms.txt                 Structured summary for LLM crawlers (llmstxt.org)
@@ -52,11 +52,12 @@ npm run preview    # preview production build locally
 │   ├── index.css                All design tokens + component styles
 │   └── components/
 │       ├── Nav.jsx              Sticky nav, scroll opacity, mobile hamburger
-│       ├── Hero.jsx             Split layout: headline + floating service cards
-│       ├── Services.jsx         Three numbered service cards
-│       ├── About.jsx            Dark charcoal band: pull quote + stat blocks
-│       ├── Contact.jsx          Two contact cards with mailto links
-│       └── Footer.jsx           Copyright footer
+│       ├── Hero.jsx             Headline, subtext linking to the two services, CTA
+│       ├── Services.jsx         Two service rows: Technology and Finance
+│       ├── About.jsx            About paragraph on the founders
+│       ├── Contact.jsx          Two contact cards (mailto + copy-to-clipboard)
+│       ├── Footer.jsx           Copyright and Hong Kong registration line
+│       └── ArrowIcon.jsx        Shared arrow icon for buttons
 ├── index.html                   HTML shell: meta, Open Graph, JSON-LD, Saira font
 ├── vite.config.js
 └── package.json
@@ -64,35 +65,49 @@ npm run preview    # preview production build locally
 
 ---
 
-## Deployment
+## Site Sections
 
-Every push to `main` triggers GitHub Actions → builds → deploys to `gh-pages` branch → live at `irbconsultant.com`.
+The page is a single scroll with a sticky nav (`Nav.jsx`) and these sections, in order:
 
-### First-time GitHub setup
-
-1. Create a new **public** repository on GitHub (e.g. `irbconsultant-website`)
-
-2. Push this project:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: IRB Consultant website"
-   git remote add origin https://github.com/YOUR-ORG/YOUR-REPO.git
-   git push -u origin main
-   ```
-
-3. Go to the repo → **Settings → Pages**
-   - Source: `gh-pages` branch
-   - Custom domain: `irbconsultant.com`
-   - Check **Enforce HTTPS**
-
-GitHub Pages will automatically provision a free TLS certificate via Let's Encrypt within minutes.
+| Section | Anchor | Content |
+|---------|--------|---------|
+| Hero | `#hero` | Headline "Expertise Driven by Real People.", short intro with links to the two services, and a "Get in Touch" button |
+| Services | `#services` | "Our Services": a Technology row (`#service-technology`, Itay Ben Ner) and a Finance row (`#service-finance`, Reut Ben Ner), each with a description and an offer list |
+| About | `#about` | "About Us": a paragraph on the two founders and how they use AI alongside human judgment |
+| Contact | `#contact` | "Talk to the right person.": a card per founder with a mailto link, "Send Email" button, and copy-to-clipboard |
+| Footer | n/a | Copyright and Hong Kong business registration line |
 
 ---
 
-## Custom Domain — DNS via Squarespace
+## Deployment
 
-In **Squarespace Domains → DNS Settings**, add these records:
+The site is hosted on GitHub Pages and deployed by [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). **Pushing to `main` does not deploy.** A deploy runs only when a tag matching `v*` is pushed.
+
+The workflow installs dependencies (`npm ci`), runs `npm run build`, adds `.nojekyll`, uploads `dist/` as a Pages artifact, and deploys it with `actions/deploy-pages`.
+
+### Releasing
+
+1. Merge your changes to `main` through a pull request.
+2. Update the version in `package.json` (and `package-lock.json`), for example with `npm version 1.2.0 --no-git-tag-version`, and commit it to `main`.
+3. Tag that commit and push the tag:
+   ```bash
+   git checkout main && git pull
+   git tag v1.2.0
+   git push origin v1.2.0
+   ```
+4. Watch the **Deploy to GitHub Pages** run in the repo's **Actions** tab. When it succeeds the site is live at [www.irbconsultant.com](https://www.irbconsultant.com).
+
+To roll back, push a new tag on the last known good commit. Deploys run one at a time (`concurrency: pages`) and are never cancelled midway.
+
+### GitHub Pages settings
+
+In **Settings → Pages**, set **Source** to **GitHub Actions** (not a branch), set the custom domain to `www.irbconsultant.com`, and enable **Enforce HTTPS**. The custom domain is also kept in `public/CNAME`.
+
+---
+
+## Custom Domain: DNS via Squarespace
+
+The primary host is `www.irbconsultant.com`; the apex `irbconsultant.com` redirects to it. In **Squarespace Domains → DNS Settings**:
 
 | Type | Host | Value |
 |------|------|-------|
@@ -100,7 +115,7 @@ In **Squarespace Domains → DNS Settings**, add these records:
 | A | @ | 185.199.109.153 |
 | A | @ | 185.199.110.153 |
 | A | @ | 185.199.111.153 |
-| CNAME | www | `YOUR-ORG.github.io` |
+| CNAME | www | `irbconsultant.github.io` |
 
 DNS propagation: 15 minutes to 48 hours.
 
@@ -126,11 +141,12 @@ Full brand guide: [`.planning/IRB_DESIGN_MATERIALS.md`](.planning/IRB_DESIGN_MAT
 
 | What | File | Where |
 |------|------|-------|
-| Service descriptions | [`src/components/Services.jsx`](src/components/Services.jsx) | `services` array, lines 1–16 |
+| Service descriptions and offers | [`src/components/Services.jsx`](src/components/Services.jsx) | `services` array |
 | About paragraph | [`src/components/About.jsx`](src/components/About.jsx) | `about-body` paragraph |
-| Contact emails / names | [`src/components/Contact.jsx`](src/components/Contact.jsx) | `contacts` array, lines 1–16 |
+| Contact emails / names | [`src/components/Contact.jsx`](src/components/Contact.jsx) | `contacts` array |
 | Hero headline | [`src/components/Hero.jsx`](src/components/Hero.jsx) | `hero-headline` h1 |
 | Page meta / SEO | [`index.html`](index.html) | `<head>` section |
+| Footer text | [`src/components/Footer.jsx`](src/components/Footer.jsx) | copyright and registration lines |
 | LLM summary | [`public/llms.txt`](public/llms.txt) | Plain text |
 
 ---
