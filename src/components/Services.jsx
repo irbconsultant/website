@@ -39,35 +39,28 @@ const services = [
 
 export default function Services() {
   return (
-    <section className="services section" id="services" aria-label="Services">
-      <div className="container">
-        <div className="services-header reveal">
-          <h2 className="services-heading">Our Services</h2>
-        </div>
-        <div className="services-list">
-          {services.map((s, i) => (
-            <article key={s.area} id={`service-${s.area.toLowerCase()}`} className={`service-row reveal reveal-delay-${i}`}>
-              <div className="service-row-left">
-                <span className="eyebrow service-area-eyebrow">{s.area}</span>
-                <h3 className="service-row-title">{s.title}</h3>
-                <span className="service-tag">{s.tag}</span>
-              </div>
-              <div className="service-row-right">
-                <p className="service-area-desc">{s.description}</p>
-                {s.offers && (
-                  <div className="service-offers">
-                    <p className="service-offers-label">{s.offersLabel}</p>
-                    <ul className="service-offers-list">
-                      {s.offers.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+    <section className="services" id="services" aria-labelledby="services-h">
+      <div className="wrap">
+        <h2 id="services-h" className="section-title">Our Services</h2>
+        {services.map((s) => (
+          <article key={s.area} id={`service-${s.area.toLowerCase()}`} className="chapter reveal">
+            <span className="rule" aria-hidden="true" />
+            <div className="chapter-head">
+              <p className="chapter-area">{s.area}</p>
+              <h3 className="chapter-title">{s.title}</h3>
+              <p className="chapter-person">{s.tag}</p>
+            </div>
+            <div className="chapter-body">
+              <p className="chapter-desc">{s.description}</p>
+              <h4 className="offers-label">{s.offersLabel}</h4>
+              <ul className="offers">
+                {s.offers.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   )

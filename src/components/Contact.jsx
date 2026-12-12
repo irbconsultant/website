@@ -1,22 +1,15 @@
 import { useState } from 'react'
-import ArrowIcon from './ArrowIcon'
 
 const contacts = [
   {
-    initials: 'IB',
     name: 'Itay Ben Ner',
     role: 'Software & Technology Consulting',
     email: 'itay@irbconsultant.com',
-    accentColor: '#252F3F',
-    avatarClass: 'avatar--charcoal',
   },
   {
-    initials: 'RB',
     name: 'Reut Ben Ner',
     role: 'Finance & Accounting Consulting',
     email: 'reut@irbconsultant.com',
-    accentColor: '#6B9080',
-    avatarClass: 'avatar--sage',
   },
 ]
 
@@ -53,11 +46,10 @@ function copyToClipboard(text) {
   return execCommandFallback(text)
 }
 
-function ContactCard({ c, i }) {
+function ContactLine({ c }) {
   const [copied, setCopied] = useState(false)
 
-  const handleCopy = (e) => {
-    e.preventDefault()
+  const handleCopy = () => {
     copyToClipboard(c.email).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
@@ -65,48 +57,31 @@ function ContactCard({ c, i }) {
   }
 
   return (
-    <article className={`contact-card reveal reveal-delay-${i + 1}`}>
-      <div className="contact-card-accent" style={{ background: c.accentColor }} aria-hidden="true" />
-      <div className="contact-card-body">
-        <div className={`contact-avatar ${c.avatarClass}`} aria-hidden="true">
-          {c.initials}
-        </div>
-        <h3 className="contact-name">{c.name}</h3>
-        <p className="contact-role">{c.role}</p>
-        <div className="contact-email-row">
-          <a href={`mailto:${c.email}`} className="contact-email">{c.email}</a>
-          <button
-            className="contact-copy-btn"
-            onClick={handleCopy}
-            aria-label={`Copy ${c.email} to clipboard`}
-            title={copied ? 'Copied!' : 'Copy email'}
-          >
-            {copied ? <span className="contact-copied">Copied!</span> : <CopyIcon />}
-          </button>
-        </div>
-        <a href={`mailto:${c.email}`} className="btn btn-primary contact-btn">
-          Send Email <ArrowIcon />
-        </a>
-      </div>
-    </article>
+    <li className="contact-line reveal">
+      <span className="rule" aria-hidden="true" />
+      <p className="contact-who">
+        <span className="contact-name">{c.name}</span>
+        <span className="contact-role">{c.role}</span>
+      </p>
+      <a href={`mailto:${c.email}`} className="contact-email">{c.email}</a>
+      <button className="copy-btn" onClick={handleCopy} aria-label={`Copy ${c.email} to clipboard`}>
+        <CopyIcon />
+        <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+      </button>
+    </li>
   )
 }
 
 export default function Contact() {
   return (
-    <section className="contact section" id="contact" aria-label="Contact">
-      <div className="container">
-
-        <div className="contact-header reveal">
-          <h2 className="contact-heading">Talk to the right person.</h2>
-        </div>
-
-        <div className="contact-cards">
-          {contacts.map((c, i) => (
-            <ContactCard key={c.email} c={c} i={i} />
+    <section className="contact" id="contact" aria-labelledby="contact-h">
+      <div className="wrap">
+        <h2 id="contact-h" className="contact-heading">Talk to the right person.</h2>
+        <ul className="contact-list">
+          {contacts.map((c) => (
+            <ContactLine key={c.email} c={c} />
           ))}
-        </div>
-
+        </ul>
       </div>
     </section>
   )

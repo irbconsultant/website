@@ -16,7 +16,7 @@ export default function Nav() {
     <nav className={`nav${scrolled ? ' scrolled' : ''}`} role="navigation" aria-label="Main navigation">
       <div className="nav-inner">
         <a href="#hero" className="nav-brand" onClick={close} aria-label="IRB Consultant — home">
-          <img src="/logo.png" alt="iR.B Consultant logo" className="nav-logo" />
+          <img src="/logo.png" alt="IRB Consultant logo" className="nav-logo" />
           <span className="nav-name">IRB Consultant</span>
         </a>
 
