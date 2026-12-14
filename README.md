@@ -97,6 +97,8 @@ The workflow installs dependencies (`npm ci`), runs `npm run build`, adds `.noje
    ```
 4. Watch the **Deploy to GitHub Pages** run in the repo's **Actions** tab. When it succeeds the site is live at [www.irbconsultant.com](https://www.irbconsultant.com).
 
+You can also deploy without a tag: open **Actions → Deploy to GitHub Pages → Run workflow** and pick the branch (normally `main`). If the run is rejected, check **Settings → Environments → github-pages → Deployment branches and tags** and allow `main`.
+
 To roll back, push a new tag on the last known good commit. Deploys run one at a time (`concurrency: pages`) and are never cancelled midway.
 
 ### GitHub Pages settings
